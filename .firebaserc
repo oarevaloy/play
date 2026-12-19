@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "oarevalo-play",
+    "production": "oarevalo-play"
+  }
+}

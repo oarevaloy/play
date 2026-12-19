@@ -1,0 +1,15 @@
+export {
+  INNER_WORDS,
+  MIDDLE_WORDS,
+  OUTER_WORDS,
+  RING_META,
+  normalizeSpanish,
+  toRingLetters,
+  generateCard,
+  getActiveWord,
+  doesTranscriptMatchWord,
+  type RingId,
+  type DifficultyMode,
+  type WordCard,
+  type RingMeta,
+} from './wordsData';

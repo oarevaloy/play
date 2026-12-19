@@ -1,0 +1,162 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+// /rooms/{roomCode} (^[A-Z0-9]{6}$): code*, name(1..40), hostUid*, hostName(1..40),
+//   activeGame('loyolas'|'palabraduelo'|'letra-a-letra'|null),
+//   memberIds(list<string>, 1..12, includes hostUid), createdAt*, updatedAt
+// /rooms/{roomCode}/players/{uid} (no PII): uid*, name(1..24), avatarEmoji(1..8),
+//   color(#RRGGBB), isHost*, isAnonymous*, online, lastSeen, joinedAt*, updatedAt
+// /rooms/{roomCode}/games/{gameId}: general state doc (1..25 keys, updatedAt==request.time)
+// (* = immutable after create)
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Core Auth & Utility Helpers ---
+    function isAuthenticated() { return request.auth != null; }
+    function isOwner(userId) { return isAuthenticated() && request.auth.uid == userId; }
+    function isValidRoomCode(code) { return code is string && code.matches('^[A-Z0-9]{6}$'); }
+    function isValidGameId(gameId) { return gameId in ['loyolas', 'palabraduelo', 'letra-a-letra']; }
+    function hasExactKeys(data, fields) { return data.keys().hasOnly(fields) && data.keys().hasAll(fields); }
+    function areImmutableFieldsUnchanged(fields) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
+
+    function isAuthorizedHostAccount() {
+      return isAuthenticated() &&
+             request.auth.token.get('email', '') == 'osarlo22@gmail.com' &&
+             request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isAnonymousAuth() {
+      return isAuthenticated() &&
+             'firebase' in request.auth.token &&
+             request.auth.token.firebase.get('sign_in_provider', '') == 'anonymous';
+    }
+
+    // --- Room Membership & Host Helpers ---
+    function roomPath(roomCode) { return /databases/$(database)/documents/rooms/$(roomCode); }
+    function roomExists(roomCode) { return isValidRoomCode(roomCode) && exists(roomPath(roomCode)); }
+
+    function isRoomMember(roomCode) {
+      return isAuthenticated() && roomExists(roomCode) &&
+             request.auth.uid in get(roomPath(roomCode)).data.memberIds;
+    }
+
+    function isRoomMemberAfter(roomCode) {
+      return isAuthenticated() && isValidRoomCode(roomCode) &&
+             existsAfter(roomPath(roomCode)) &&
+             request.auth.uid in getAfter(roomPath(roomCode)).data.memberIds;
+    }
+
+    function isRoomHost(roomCode) {
+      return isAuthorizedHostAccount() && roomExists(roomCode) &&
+             get(roomPath(roomCode)).data.hostUid == request.auth.uid;
+    }
+
+    // --- Domain Validators ---
+    function isValidRoom(data, roomCode) {
+      return hasExactKeys(data, ['code', 'name', 'hostUid', 'hostName', 'activeGame', 'memberIds', 'createdAt', 'updatedAt']) &&
+             data.code == roomCode && isValidRoomCode(data.code) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40 &&
+             (data.activeGame == null || isValidGameId(data.activeGame)) &&
+             data.memberIds is list && data.memberIds.size() >= 1 && data.memberIds.size() <= 12 &&
+             data.hostUid in data.memberIds &&
+             data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isRoomSelfJoin() {
+      let oldM = resource.data.memberIds;
+      let newM = request.resource.data.memberIds;
+      return isAuthenticated() &&
+             !(request.auth.uid in oldM) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'updatedAt']) &&
+             newM.size() == oldM.size() + 1 && newM.size() <= 12 &&
+             newM.toSet() == oldM.toSet().union([request.auth.uid].toSet());
+    }
+
+    function isRoomSelfLeave() {
+      let oldM = resource.data.memberIds;
+      let newM = request.resource.data.memberIds;
+      return isAuthenticated() &&
+             request.auth.uid in oldM && request.auth.uid != resource.data.hostUid &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'updatedAt']) &&
+             newM.size() == oldM.size() - 1 &&
+             newM.toSet() == oldM.toSet().difference([request.auth.uid].toSet());
+    }
+
+    function isValidRoomPlayer(data, uid) {
+      return hasExactKeys(data, ['uid', 'name', 'avatarEmoji', 'color', 'isHost', 'isAnonymous', 'online', 'lastSeen', 'joinedAt', 'updatedAt']) &&
+             data.uid == uid && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 24 &&
+             data.avatarEmoji is string && data.avatarEmoji.size() >= 1 && data.avatarEmoji.size() <= 8 &&
+             data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$') &&
+             data.isHost is bool && data.isAnonymous is bool && (!data.isHost || !data.isAnonymous) &&
+             data.online is bool &&
+             data.lastSeen is timestamp && data.joinedAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidGameDoc(data) {
+      return data.keys().size() >= 1 && data.keys().size() <= 25 &&
+             'updatedAt' in data && data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+    match /rooms/{roomCode} {
+      allow get: if isAuthenticated() && isValidRoomCode(roomCode);
+      allow list: if isAuthenticated() && request.auth.uid in resource.data.memberIds;
+
+      allow create: if isAuthorizedHostAccount() &&
+                       isValidRoom(request.resource.data, roomCode) &&
+                       request.resource.data.hostUid == request.auth.uid &&
+                       request.resource.data.memberIds == [request.auth.uid] &&
+                       request.resource.data.createdAt == request.time &&
+                       request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidRoom(request.resource.data, roomCode) &&
+                       areImmutableFieldsUnchanged(['code', 'hostUid', 'createdAt']) &&
+                       request.resource.data.updatedAt == request.time &&
+                       ((isAuthorizedHostAccount() && resource.data.hostUid == request.auth.uid) ||
+                        isRoomSelfJoin() || isRoomSelfLeave());
+
+      allow delete: if isAuthorizedHostAccount() && resource.data.hostUid == request.auth.uid;
+
+      match /players/{uid} {
+        allow get: if roomExists(roomCode) && (isOwner(uid) || isRoomMember(roomCode));
+        allow list: if isRoomMember(roomCode);
+
+        allow create: if isOwner(uid) && isRoomMemberAfter(roomCode) &&
+                         isValidRoomPlayer(request.resource.data, uid) &&
+                         request.resource.data.isHost == (getAfter(roomPath(roomCode)).data.hostUid == request.auth.uid) &&
+                         request.resource.data.isAnonymous == isAnonymousAuth() &&
+                         request.resource.data.joinedAt == request.time &&
+                         request.resource.data.lastSeen == request.time &&
+                         request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(uid) && isRoomMemberAfter(roomCode) &&
+                         isValidRoomPlayer(request.resource.data, uid) &&
+                         areImmutableFieldsUnchanged(['uid', 'isHost', 'isAnonymous', 'joinedAt']) &&
+                         request.resource.data.lastSeen == request.time &&
+                         request.resource.data.updatedAt == request.time;
+
+        allow delete: if isOwner(uid) || isRoomHost(roomCode);
+      }
+
+      match /games/{gameId} {
+        allow get: if isValidGameId(gameId) && isRoomMember(roomCode);
+        allow list: if isRoomHost(roomCode);
+        allow create: if isValidGameId(gameId) && isRoomHost(roomCode) && isValidGameDoc(request.resource.data);
+        allow update: if isValidGameId(gameId) && isRoomMember(roomCode) && isValidGameDoc(request.resource.data);
+        allow delete: if isRoomHost(roomCode);
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

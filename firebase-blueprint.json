@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Unified Game Room",
+      "description": "Shared multiplayer room supporting switching between Loyolas, PalabraDuelo, and Letra a Letra without creating a new room.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9]{6}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "activeGame": { "type": ["string", "null"], "enum": ["loyolas", "palabraduelo", "letra-a-letra", null] },
+        "memberIds": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 12 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "hostUid", "hostName", "activeGame", "memberIds", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "Room Player Profile & Presence",
+      "description": "Shared player profile and soft presence inside /rooms/{roomCode}/players/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "avatarEmoji": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "isHost": { "type": "boolean" },
+        "isAnonymous": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "avatarEmoji", "color", "isHost", "isAnonymous", "online", "lastSeen", "joinedAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Created only by verified host osarlo22@gmail.com; readable by room code by authenticated users (Google or Anonymous)."
+    },
+    "/rooms/{roomCode}/players/{uid}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Shared player profiles and presence inside a room."
+    },
+    "/rooms/{roomCode}/games/loyolas": {
+      "description": "Loyolas 480-color match state updated via Firestore transactions."
+    },
+    "/rooms/{roomCode}/games/palabraduelo": {
+      "description": "PalabraDuelo 4-board 5-letter word duel state with server-clock turn timeouts."
+    },
+    "/rooms/{roomCode}/games/letra-a-letra": {
+      "description": "Letra a Letra 3-ring word race state with atomic win claims and speed-bonus validation."
+    }
+  }
+}
