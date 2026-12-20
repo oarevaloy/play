@@ -18,6 +18,8 @@
     font-family: var(--font-sans);
     background: #f8f6f1;
     color: #18181b;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -30,7 +32,7 @@
   }
 }
 
-/* PalabraDuelo animations */
+/* Batalla de Palabras animations */
 @keyframes tile-pop {
   0% {
     transform: scale(1);
@@ -80,11 +82,11 @@
 @keyframes toast-in {
   0% {
     opacity: 0;
-    transform: translate(-50%, -10px) scale(0.96);
+    transform: translateY(-10px) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 

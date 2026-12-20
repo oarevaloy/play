@@ -69,9 +69,9 @@ export function AppHeader({
 
   return (
     <header
-      className={`sticky top-0 z-40 h-14 border-b backdrop-blur-md transition-colors ${barBg}`}
+      className={`sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors ${barBg}`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:px-5">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5">
         {/* Brand / Game title */}
         <div className="flex min-w-0 items-center gap-2.5">
           <button
@@ -93,7 +93,7 @@ export function AppHeader({
                 </span>
               ) : isPracticeMode ? (
                 <span className="text-[11px] font-semibold text-[#d95d39]">
-                  Práctica · Loyolas
+                  Práctica · Colors
                 </span>
               ) : null}
             </span>

@@ -37,7 +37,7 @@ interface LandingViewProps {
   onOpenExistingRoom: (room: RoomDoc) => Promise<void>;
   onDeleteRoom: (code: string) => Promise<void>;
   onSignInHost: () => Promise<void>;
-  onStartLoyolasPractice: () => void;
+  onStartColorsPractice: () => void;
 }
 
 export function LandingView({
@@ -53,7 +53,7 @@ export function LandingView({
   onOpenExistingRoom,
   onDeleteRoom,
   onSignInHost,
-  onStartLoyolasPractice,
+  onStartColorsPractice,
 }: LandingViewProps) {
   const [joinCodeInput, setJoinCodeInput] = useState(inviteCode);
   const [roomName, setRoomName] = useState('');
@@ -95,9 +95,9 @@ export function LandingView({
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#57534e] sm:text-base">
               Únete con un código una sola vez y cambia libremente entre{' '}
-              <strong className="text-[#18181b]">Loyolas</strong>,{' '}
-              <strong className="text-[#18181b]">PalabraDuelo</strong> y{' '}
-              <strong className="text-[#18181b]">Letra a Letra</strong> sin crear nuevas salas.
+              <strong className="text-[#18181b]">Colors</strong>,{' '}
+              <strong className="text-[#18181b]">Batalla de Palabras</strong> y{' '}
+              <strong className="text-[#18181b]">WordARound</strong> sin crear nuevas salas.
             </p>
           </div>
 
@@ -113,7 +113,7 @@ export function LandingView({
                     background: `linear-gradient(90deg, ${g.accentFrom}, ${g.accentTo})`,
                   }}
                 />
-                <div className="truncate font-display text-xs font-bold text-[#18181b] sm:text-[13px]">
+                <div className="font-display text-xs font-bold leading-tight text-[#18181b] sm:text-[13px]">
                   {g.name}
                 </div>
                 <div className="mt-0.5 text-[11px] leading-tight text-[#57534e]">{g.subtitle}</div>
@@ -129,7 +129,7 @@ export function LandingView({
           className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <strong>Modo sin conexión:</strong> falta configurar <code>VITE_FIREBASE_API_KEY</code>.
-          Puedes practicar Loyolas contra bots mientras tanto.
+          Puedes practicar Colors contra bots mientras tanto.
         </div>
       )}
 
@@ -478,7 +478,7 @@ export function LandingView({
         </section>
       )}
 
-      {/* Offline solo practice for Loyolas */}
+      {/* Offline solo practice for Colors */}
       <section className="mt-8 flex flex-col items-start justify-between gap-4 rounded-3xl border border-dashed border-[#cfc7b8] bg-[#f1ede5]/70 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="flex items-center gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#d95d39]/15 text-[#d95d39]">
@@ -489,17 +489,17 @@ export function LandingView({
               ¿Quieres practicar sin conexión?
             </h3>
             <p className="text-xs text-[#57534e]">
-              Juega una partida rápida de Loyolas contra 3 bots en tu dispositivo, sin crear sala.
+              Juega una partida rápida de Colors contra 3 bots en tu dispositivo, sin crear sala.
             </p>
           </div>
         </div>
         <button
           type="button"
-          onClick={onStartLoyolasPractice}
+          onClick={onStartColorsPractice}
           className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#d95d39]/30 bg-white px-4 py-2.5 text-xs font-bold text-[#d95d39] shadow-xs transition hover:bg-[#fff5f0]"
         >
           <Gamepad2 className="h-4 w-4" />
-          Practicar Loyolas contra Bots
+          Practicar Colors contra Bots
         </button>
       </section>
     </main>

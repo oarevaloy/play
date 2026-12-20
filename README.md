@@ -2,9 +2,9 @@
 
 Plataforma consolidada en una sola web y un solo proyecto de Firebase (`oarevalo-play`) para jugar tres minijuegos en tiempo real compartiendo la misma sala y sin crear códigos nuevos al cambiar de juego:
 
-- **Loyolas** — Tablero de 480 crayolas con pistas de 1–2 palabras, modo clásico o simultáneo, bots opcionales y modo práctica sin conexión.
-- **PalabraDuelo** — Duelo de 4 tableros Wordle simultáneos en español (diseño 2×2 en móvil), puntuación por descubrimiento y reloj sincronizado.
-- **Letra a Letra** — 5,000 palabras en español en una tarjeta circular giratoria con 3 anillos, solución rápida en 2 toques y bonificación por rapidez.
+- **Colors** — Tablero de 480 crayolas con pistas de 1–2 palabras, modo clásico o simultáneo, bots opcionales y modo práctica sin conexión.
+- **Batalla de Palabras** — Duelo de 4 tableros Wordle simultáneos en español (diseño 2×2 en móvil), puntuación por descubrimiento y reloj sincronizado.
+- **WordARound** — 5,000 palabras en español en una tarjeta circular giratoria con 3 anillos, solución rápida en 2 toques y bonificación por rapidez.
 
 ## Arquitectura e infraestructura
 

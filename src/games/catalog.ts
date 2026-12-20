@@ -15,8 +15,8 @@ export interface GameCatalogItem {
 
 export const GAME_CATALOG: GameCatalogItem[] = [
   {
-    id: 'loyolas',
-    name: 'Loyolas',
+    id: 'colors',
+    name: 'Colors',
     subtitle: 'Pistas y 480 colores',
     description:
       'Da pistas de 1 o 2 palabras sin mencionar colores básicos y acierta la crayola exacta en un tablero de 480 tonos.',
@@ -32,8 +32,8 @@ export const GAME_CATALOG: GameCatalogItem[] = [
     ],
   },
   {
-    id: 'palabraduelo',
-    name: 'PalabraDuelo',
+    id: 'batalla-de-palabras',
+    name: 'Batalla de Palabras',
     subtitle: '4 tableros · 5 letras',
     description:
       'Compite por turnos en 4 tableros Wordle simultáneos en español. Gana puntos al descubrir letras verdes, amarillas y resolver palabras.',
@@ -49,8 +49,8 @@ export const GAME_CATALOG: GameCatalogItem[] = [
     ],
   },
   {
-    id: 'letra-a-letra',
-    name: 'Letra a Letra',
+    id: 'wordaround',
+    name: 'WordARound',
     subtitle: 'Anillos giratorios',
     description:
       'Encuentra la palabra escondida en el anillo activo girando la tarjeta y tocando las 2 primeras letras en sentido horario antes que nadie.',

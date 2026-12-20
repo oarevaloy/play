@@ -4,7 +4,7 @@ rules_version = '2';
 // Assumed Data Model
 // ===============================================================
 // /rooms/{roomCode} (^[A-Z0-9]{6}$): code*, name(1..40), hostUid*, hostName(1..40),
-//   activeGame('loyolas'|'palabraduelo'|'letra-a-letra'|null),
+//   activeGame('colors'|'batalla-de-palabras'|'wordaround'|null),
 //   memberIds(list<string>, 1..12, includes hostUid), createdAt*, updatedAt
 // /rooms/{roomCode}/players/{uid} (no PII): uid*, name(1..24), avatarEmoji(1..8),
 //   color(#RRGGBB), isHost*, isAnonymous*, online, lastSeen, joinedAt*, updatedAt
@@ -19,7 +19,7 @@ service cloud.firestore {
     function isAuthenticated() { return request.auth != null; }
     function isOwner(userId) { return isAuthenticated() && request.auth.uid == userId; }
     function isValidRoomCode(code) { return code is string && code.matches('^[A-Z0-9]{6}$'); }
-    function isValidGameId(gameId) { return gameId in ['loyolas', 'palabraduelo', 'letra-a-letra']; }
+    function isValidGameId(gameId) { return gameId in ['colors', 'batalla-de-palabras', 'wordaround']; }
     function hasExactKeys(data, fields) { return data.keys().hasOnly(fields) && data.keys().hasAll(fields); }
     function areImmutableFieldsUnchanged(fields) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
 

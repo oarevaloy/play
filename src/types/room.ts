@@ -1,7 +1,7 @@
 export const HOST_EMAIL = 'osarlo22@gmail.com';
 export const MAX_ROOM_PLAYERS = 12;
 
-export type GameId = 'loyolas' | 'palabraduelo' | 'letra-a-letra';
+export type GameId = 'colors' | 'batalla-de-palabras' | 'wordaround';
 
 export interface PlayerProfile {
   name: string;

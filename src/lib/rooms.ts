@@ -53,9 +53,9 @@ function normalizeRoomDoc(raw: Record<string, unknown>, code: string): RoomDoc {
   const now = Date.now();
   const activeGameRaw = raw.activeGame;
   const activeGame: GameId | null =
-    activeGameRaw === 'loyolas' ||
-    activeGameRaw === 'palabraduelo' ||
-    activeGameRaw === 'letra-a-letra'
+    activeGameRaw === 'colors' ||
+    activeGameRaw === 'batalla-de-palabras' ||
+    activeGameRaw === 'wordaround'
       ? activeGameRaw
       : null;
 

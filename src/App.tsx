@@ -39,15 +39,16 @@ import {
 } from './lib/rooms';
 import { AppHeader } from './components/AppHeader';
 import { GameSwitcherModal } from './components/GameSwitcherModal';
+import { InstallAppBanner } from './components/InstallAppBanner';
 import { LandingView } from './components/LandingView';
 import { LeaveConfirmModal } from './components/LeaveConfirmModal';
 import { RoomHubView } from './components/RoomHubView';
 import {
-  OnlineLoyolasGame,
-  PracticeLoyolasGame,
-} from './games/loyolas/components/LoyolasGame';
-import { PalabraDueloGame } from './games/palabraduelo/components/PalabraDueloGame';
-import { LetraALetraGame } from './games/letra-a-letra/components/LetraALetraGame';
+  OnlineColorsGame,
+  PracticeColorsGame,
+} from './games/colors/components/ColorsGame';
+import { BatallaDePalabrasGame } from './games/batalla-de-palabras/components/BatallaDePalabrasGame';
+import { WordARoundGame } from './games/wordaround/components/WordARoundGame';
 import type { GameId, PlayerProfile, RoomDoc, RoomPlayerDoc } from './types/room';
 
 export default function App() {
@@ -418,7 +419,17 @@ export default function App() {
   };
 
   const isHost = Boolean(room && user && isAuthorizedHostUser(user) && room.hostUid === user.uid);
-  const isDarkGame = Boolean(room?.activeGame === 'palabraduelo');
+  const isDarkGame = Boolean(room?.activeGame === 'batalla-de-palabras');
+  const isInActiveGame = Boolean(practiceMode || room?.activeGame);
+
+  // Keep iOS/Android PWA status bar & overscroll color aligned with current screen theme
+  useEffect(() => {
+    const color = isDarkGame ? '#0b0f17' : '#f8f6f1';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = color;
+    document.body.style.backgroundColor = color;
+  }, [isDarkGame]);
+
   const myPlayerDoc = roomPlayers.find((p) => p.uid === user?.uid);
   const myDisplayName = sanitizePlayerName(
     myPlayerDoc?.name || profile.name || user?.displayName?.split(' ')[0] || 'Jugador',
@@ -457,7 +468,7 @@ export default function App() {
       {errorBanner && (
         <div
           role="alert"
-          className="fixed left-1/2 top-16 z-50 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 shadow-lg"
+          className="fixed left-1/2 top-[calc(4rem+env(safe-area-inset-top))] z-50 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 shadow-lg"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4.5 w-4.5 shrink-0 text-rose-600" />
@@ -506,7 +517,7 @@ export default function App() {
           </button>
         </main>
       ) : practiceMode ? (
-        <PracticeLoyolasGame profile={profile} muted={muted} />
+        <PracticeColorsGame profile={profile} muted={muted} />
       ) : activeRoomCode && room && user ? (
         room.activeGame === null ? (
           <RoomHubView
@@ -519,8 +530,8 @@ export default function App() {
             onSelectGame={handleSelectGame}
             onKickPlayer={handleKickPlayer}
           />
-        ) : room.activeGame === 'loyolas' ? (
-          <OnlineLoyolasGame
+        ) : room.activeGame === 'colors' ? (
+          <OnlineColorsGame
             roomCode={room.code}
             myUid={user.uid}
             isHost={isHost}
@@ -529,8 +540,8 @@ export default function App() {
             onKickPlayer={handleKickPlayer}
             onOpenGameSwitcher={() => setShowSwitcher(true)}
           />
-        ) : room.activeGame === 'palabraduelo' ? (
-          <PalabraDueloGame
+        ) : room.activeGame === 'batalla-de-palabras' ? (
+          <BatallaDePalabrasGame
             roomCode={room.code}
             myUid={user.uid}
             isHost={isHost}
@@ -538,7 +549,7 @@ export default function App() {
             onOpenGameSwitcher={() => setShowSwitcher(true)}
           />
         ) : (
-          <LetraALetraGame
+          <WordARoundGame
             roomCode={room.code}
             myUid={user.uid}
             myName={myDisplayName}
@@ -577,7 +588,7 @@ export default function App() {
           onOpenExistingRoom={handleOpenExistingRoom}
           onDeleteRoom={handleDeleteRoom}
           onSignInHost={handleSignInHost}
-          onStartLoyolasPractice={() => setPracticeMode(true)}
+          onStartColorsPractice={() => setPracticeMode(true)}
         />
       )}
 
@@ -594,6 +605,8 @@ export default function App() {
         onCancel={() => setShowLeaveModal(false)}
         onConfirm={() => void handleConfirmLeave()}
       />
+
+      <InstallAppBanner hidden={isInActiveGame} />
     </div>
   );
 }
